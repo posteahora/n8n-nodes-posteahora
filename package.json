@@ -1,53 +1,62 @@
 {
-  "name": "n8n-nodes-posteahora",
-  "version": "0.1.1",
-  "description": "n8n community node for PosteAhora — schedule and publish social posts across Instagram, X, LinkedIn, Threads, Facebook, TikTok and more.",
-  "keywords": [
-    "n8n-community-node-package",
-    "posteahora",
-    "social media",
-    "scheduling",
-    "social media scheduling"
-  ],
-  "license": "MIT",
-  "homepage": "https://github.com/posteahora/n8n-nodes-posteahora#readme",
-  "author": {
-    "name": "PosteAhora",
-    "url": "https://posteahora.com"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/posteahora/n8n-nodes-posteahora.git"
-  },
-  "bugs": {
-    "url": "https://github.com/posteahora/n8n-nodes-posteahora/issues"
-  },
-  "engines": {
-    "node": ">=18.10"
-  },
-  "main": "index.js",
-  "scripts": {
-    "build": "tsc && node scripts/copy-icons.mjs",
-    "dev": "tsc --watch",
-    "prepublishOnly": "npm run build"
-  },
-  "files": [
-    "dist"
-  ],
-  "n8n": {
-    "n8nNodesApiVersion": 1,
-    "credentials": [
-      "dist/credentials/PosteAhoraApi.credentials.js"
-    ],
-    "nodes": [
-      "dist/nodes/PosteAhora/PosteAhora.node.js"
-    ]
-  },
-  "peerDependencies": {
-    "n8n-workflow": "*"
-  },
-  "devDependencies": {
-    "n8n-workflow": "*",
-    "typescript": "^5.6.0"
-  }
+	"name": "n8n-nodes-posteahora",
+	"version": "1.0.0",
+	"description": "n8n community node for PosteAhora: schedule and publish social posts, read analytics, and answer comments and messages.",
+	"keywords": [
+		"n8n-community-node-package",
+		"posteahora",
+		"social media",
+		"scheduling",
+		"social media scheduling",
+		"instagram",
+		"tiktok",
+		"linkedin",
+		"analytics"
+	],
+	"license": "MIT",
+	"homepage": "https://posteahora.com/docs",
+	"author": {
+		"name": "PosteAhora",
+		"email": "hello@posteahora.com",
+		"url": "https://posteahora.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/posteahora/n8n-nodes-posteahora.git"
+	},
+	"bugs": {
+		"url": "https://github.com/posteahora/n8n-nodes-posteahora/issues"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"credentials": [
+			"dist/credentials/PosteAhoraApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/PosteAhora/PosteAhora.node.js"
+		],
+		"strict": true
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "^1.7.3",
+		"eslint": "9.39.4",
+		"prettier": "3.8.3",
+		"release-it": "21.2.0",
+		"typescript": "5.9.3"
+	}
 }
