@@ -1,5 +1,6 @@
-import {
+import type {
 	IAuthenticateGeneric,
+	Icon,
 	ICredentialTestRequest,
 	ICredentialType,
 	INodeProperties,
@@ -8,6 +9,10 @@ import {
 export class PosteAhoraApi implements ICredentialType {
 	name = 'posteAhoraApi';
 	displayName = 'PosteAhora API';
+	icon: Icon = {
+		light: 'file:../icons/posteahora.svg',
+		dark: 'file:../icons/posteahora.dark.svg',
+	};
 	documentationUrl = 'https://posteahora.com/docs/authentication';
 	properties: INodeProperties[] = [
 		{
@@ -18,14 +23,14 @@ export class PosteAhoraApi implements ICredentialType {
 			default: '',
 			required: true,
 			description:
-				'Create one in PosteAhora → Settings → API & integrations. Looks like pah_live_….',
+				'Create one in PosteAhora under Settings > API & integrations. It starts with pah_live_.',
 		},
 		{
 			displayName: 'Base URL',
 			name: 'baseUrl',
 			type: 'string',
 			default: 'https://api.posteahora.com/functions/v1/api',
-			description: 'Override only for self-hosted deployments.',
+			description: 'Address of the PosteAhora API. Keep the default value.',
 		},
 	];
 
@@ -42,6 +47,7 @@ export class PosteAhoraApi implements ICredentialType {
 		request: {
 			baseURL: '={{$credentials.baseUrl}}',
 			url: '/accounts',
+			method: 'GET',
 		},
 	};
 }

@@ -1,8 +1,8 @@
 {
 	"node": "n8n-nodes-posteahora.posteAhora",
-	"nodeVersion": "1.0",
+	"nodeVersion": "2.0",
 	"codexVersion": "1.0",
-	"categories": ["Marketing", "Social Media"],
+	"categories": ["Marketing & Content", "Communication"],
 	"resources": {
 		"credentialDocumentation": [
 			{
