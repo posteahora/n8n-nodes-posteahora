@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Previous node version: optional fields moved into "Additional Fields" and "Filters", as n8n verification asks. Values saved in existing workflows are still used.
+
 ## 1.0.0
 
 - New node version with resources: Account, Analytics, Idea, Inbox, Media and Post.
