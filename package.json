@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-posteahora",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "n8n community node for PosteAhora: schedule and publish social posts, read analytics, and answer comments and messages.",
 	"keywords": [
 		"n8n-community-node-package",
@@ -53,7 +53,7 @@
 		"n8n-workflow": "*"
 	},
 	"devDependencies": {
-		"@n8n/node-cli": "^1.7.3",
+		"@n8n/node-cli": "^1.7.4",
 		"eslint": "9.39.4",
 		"prettier": "3.8.3",
 		"release-it": "21.2.0",

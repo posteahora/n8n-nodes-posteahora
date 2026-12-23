@@ -10,6 +10,22 @@ import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workf
 
 import { csv, posteAhoraApiRequest } from './shared/transport';
 
+/**
+ * An optional field from its collection. Workflows saved before 1.0.1 hold it in
+ * a top-level field of its own, now hidden, which counts until the new one is set.
+ */
+function optional(
+	this: IExecuteFunctions,
+	i: number,
+	collection: string,
+	name: string,
+	savedAs = name,
+): string {
+	const fields = this.getNodeParameter(collection, i, {}) as IDataObject;
+	if (name in fields) return (fields[name] as string) ?? '';
+	return this.getNodeParameter(savedAs, i, '') as string;
+}
+
 /** The 0.1.x node, kept so that workflows saved with it run unchanged. */
 export class PosteAhoraV1 implements INodeType {
 	description: INodeTypeDescription = {
@@ -73,11 +89,9 @@ export class PosteAhoraV1 implements INodeType {
 			{
 				displayName: 'Caption',
 				name: 'caption',
-				type: 'string',
-				typeOptions: { rows: 3 },
+				type: 'hidden',
 				default: '',
 				displayOptions: { show: { operation: ['createPost'] } },
-				description: 'The post text',
 			},
 			{
 				displayName: 'Channels',
@@ -116,6 +130,7 @@ export class PosteAhoraV1 implements INodeType {
 				displayName: 'When',
 				name: 'status',
 				type: 'options',
+				required: true,
 				default: 'draft',
 				displayOptions: { show: { operation: ['createPost'] } },
 				options: [
@@ -134,6 +149,14 @@ export class PosteAhoraV1 implements INodeType {
 				description: 'Future time to publish (ISO 8601)',
 			},
 			{
+				displayName:
+					'This node was saved with a caption in the old layout. It is still used until you add the same field below.',
+				name: 'postCaptionNotice',
+				type: 'notice',
+				default: '',
+				displayOptions: { show: { operation: ['createPost'] }, hide: { caption: [''] } },
+			},
+			{
 				displayName: 'Additional Fields',
 				name: 'additionalFields',
 				type: 'collection',
@@ -141,6 +164,14 @@ export class PosteAhoraV1 implements INodeType {
 				default: {},
 				displayOptions: { show: { operation: ['createPost'] } },
 				options: [
+					{
+						displayName: 'Caption',
+						name: 'caption',
+						type: 'string',
+						typeOptions: { rows: 3 },
+						default: '',
+						description: 'The post text',
+					},
 					{
 						displayName: 'Hashtags',
 						name: 'hashtags',
@@ -184,35 +215,86 @@ export class PosteAhoraV1 implements INodeType {
 			{
 				displayName: 'Title',
 				name: 'title',
-				type: 'string',
+				type: 'hidden',
 				default: '',
 				displayOptions: { show: { operation: ['createIdea'] } },
 			},
 			{
 				displayName: 'Caption',
 				name: 'caption',
-				type: 'string',
-				typeOptions: { rows: 3 },
+				type: 'hidden',
 				default: '',
 				displayOptions: { show: { operation: ['createIdea'] } },
 			},
 			{
 				displayName: 'Tags',
 				name: 'tags',
-				type: 'string',
+				type: 'hidden',
 				default: '',
 				displayOptions: { show: { operation: ['createIdea'] } },
-				description: 'Comma-separated',
+			},
+			{
+				displayName:
+					'This node was saved with a title in the old layout. It is still used until you add the same field below.',
+				name: 'ideaTitleNotice',
+				type: 'notice',
+				default: '',
+				displayOptions: { show: { operation: ['createIdea'] }, hide: { title: [''] } },
+			},
+			{
+				displayName:
+					'This node was saved with a caption in the old layout. It is still used until you add the same field below.',
+				name: 'ideaCaptionNotice',
+				type: 'notice',
+				default: '',
+				displayOptions: { show: { operation: ['createIdea'] }, hide: { caption: [''] } },
+			},
+			{
+				displayName:
+					'This node was saved with a tag list in the old layout. It is still used until you add the same field below.',
+				name: 'ideaTagsNotice',
+				type: 'notice',
+				default: '',
+				displayOptions: { show: { operation: ['createIdea'] }, hide: { tags: [''] } },
+			},
+			{
+				displayName: 'Additional Fields',
+				name: 'ideaFields',
+				type: 'collection',
+				placeholder: 'Add Field',
+				default: {},
+				displayOptions: { show: { operation: ['createIdea'] } },
+				options: [
+					{
+						displayName: 'Caption',
+						name: 'caption',
+						type: 'string',
+						typeOptions: { rows: 3 },
+						default: '',
+					},
+					{
+						displayName: 'Tags',
+						name: 'tags',
+						type: 'string',
+						default: '',
+						description: 'Comma-separated',
+					},
+					{
+						displayName: 'Title',
+						name: 'title',
+						type: 'string',
+						default: '',
+					},
+				],
 			},
 
 			// ---- Get Posts ---------------------------------------------------
 			{
 				displayName: 'Status',
 				name: 'postStatus',
-				type: 'string',
+				type: 'hidden',
 				default: '',
 				displayOptions: { show: { operation: ['getPosts'] } },
-				description: 'Filter by status (draft, scheduled, queued, published, failed)',
 			},
 			{
 				displayName: 'Limit',
@@ -223,12 +305,38 @@ export class PosteAhoraV1 implements INodeType {
 				default: 50,
 				displayOptions: { show: { operation: ['getPosts'] } },
 			},
+			{
+				displayName:
+					'This node was saved with a status in the old layout. It is still used until you add the same field below.',
+				name: 'postStatusNotice',
+				type: 'notice',
+				default: '',
+				displayOptions: { show: { operation: ['getPosts'] }, hide: { postStatus: [''] } },
+			},
+			{
+				displayName: 'Filters',
+				name: 'postFilters',
+				type: 'collection',
+				placeholder: 'Add Filter',
+				default: {},
+				displayOptions: { show: { operation: ['getPosts'] } },
+				options: [
+					{
+						displayName: 'Status',
+						name: 'status',
+						type: 'string',
+						default: '',
+						description: 'Draft, scheduled, queued, published or failed',
+					},
+				],
+			},
 
 			// ---- Get Analytics ----------------------------------------------
 			{
 				displayName: 'Period',
 				name: 'period',
 				type: 'options',
+				required: true,
 				default: '30d',
 				displayOptions: { show: { operation: ['getAnalytics'] } },
 				options: [
@@ -241,10 +349,34 @@ export class PosteAhoraV1 implements INodeType {
 			{
 				displayName: 'Platform',
 				name: 'platform',
-				type: 'string',
+				type: 'hidden',
 				default: '',
 				displayOptions: { show: { operation: ['getAnalytics'] } },
-				description: 'Optional platform filter (e.g. instagram)',
+			},
+			{
+				displayName:
+					'This node was saved with a platform in the old layout. It is still used until you add the same field below.',
+				name: 'platformNotice',
+				type: 'notice',
+				default: '',
+				displayOptions: { show: { operation: ['getAnalytics'] }, hide: { platform: [''] } },
+			},
+			{
+				displayName: 'Filters',
+				name: 'analyticsFilters',
+				type: 'collection',
+				placeholder: 'Add Filter',
+				default: {},
+				displayOptions: { show: { operation: ['getAnalytics'] } },
+				options: [
+					{
+						displayName: 'Platform',
+						name: 'platform',
+						type: 'string',
+						default: '',
+						description: 'One network, e.g. instagram',
+					},
+				],
 			},
 		],
 		usableAsTool: true,
@@ -266,7 +398,7 @@ export class PosteAhoraV1 implements INodeType {
 					}
 				} else if (operation === 'getPosts') {
 					const qs: IDataObject = {};
-					const status = this.getNodeParameter('postStatus', i, '') as string;
+					const status = optional.call(this, i, 'postFilters', 'status', 'postStatus');
 					if (status) qs.status = status;
 					qs.limit = this.getNodeParameter('limit', i, 50) as number;
 					const res = await posteAhoraApiRequest.call(this, 'GET', '/posts', {}, qs);
@@ -275,15 +407,15 @@ export class PosteAhoraV1 implements INodeType {
 					}
 				} else if (operation === 'getAnalytics') {
 					const qs: IDataObject = { period: this.getNodeParameter('period', i, '30d') as string };
-					const platform = this.getNodeParameter('platform', i, '') as string;
+					const platform = optional.call(this, i, 'analyticsFilters', 'platform');
 					if (platform) qs.platform = platform;
 					const res = await posteAhoraApiRequest.call(this, 'GET', '/analytics', {}, qs);
 					returnData.push({ json: res as IDataObject, pairedItem: paired });
 				} else if (operation === 'createIdea') {
 					const body: IDataObject = {
-						title: this.getNodeParameter('title', i, '') as string,
-						caption: this.getNodeParameter('caption', i, '') as string,
-						tags: csv(this.getNodeParameter('tags', i, '') as string),
+						title: optional.call(this, i, 'ideaFields', 'title'),
+						caption: optional.call(this, i, 'ideaFields', 'caption'),
+						tags: csv(optional.call(this, i, 'ideaFields', 'tags')),
 					};
 					const res = await posteAhoraApiRequest.call(this, 'POST', '/ideas', body);
 					returnData.push({
@@ -301,7 +433,7 @@ export class PosteAhoraV1 implements INodeType {
 					const add = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
 
 					const body: IDataObject = {
-						caption: this.getNodeParameter('caption', i, '') as string,
+						caption: optional.call(this, i, 'additionalFields', 'caption'),
 						accountMappings,
 						status,
 						title: (add.title as string) || undefined,
